@@ -52,6 +52,16 @@ When creating this spec from a user prompt:
 
 ---
 
+## Clarifications
+
+### Session 2025-10-01
+
+- Q: Which attribute selector support should the MVP include for Find-Html? → A: Presence + equals [attr=value] (case-sensitive)
+- Q: What’s the default behavior when fetching a URI fails? → A: Fail fast with terminating error (clear message); users can override with -ErrorAction.
+- Q: Default encoding for local files without explicit charset? → A: Detect via meta charset if present, else UTF-8.
+- Q: Default selection scope for Find-Html given input node(s)? → A: Entire subtree of each input node (descendant-or-self).
+- Q: How should Get-HtmlText normalize content by default? → A: Collapse whitespace and trim; ignore text inside <script>/<style>.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### Primary User Story
@@ -67,18 +77,22 @@ As a PowerShell user (sysadmin, SRE, or developer), I want to parse and query HT
 - Large documents: Operations should avoid O(n^2) traversals; -First/-All (or -Limit) should short-circuit expensive searches where possible.
 - Missing attributes: Get-HtmlAttribute must handle absent attributes deterministically (e.g., null/missing vs empty string) and not throw for common cases.
 - Empty selections: Find-Html should return an empty selection deterministically and not error when no matches are found.
-- Encoding: When reading from file or URI, encoding handling should be deterministic. [NEEDS CLARIFICATION: encoding detection vs. explicit parameter?]
-- Network handling: Only fetch when a URI is passed; honor system proxies/timeouts. [NEEDS CLARIFICATION: default timeout and error behavior on failure?]
+- Scope narrowing: Default scope is descendant-or-self; narrowing to children-only or other scopes requires explicit syntax/parameters.
+- Text normalization: Default behavior collapses runs of whitespace to a single space, trims leading/trailing whitespace, and ignores text from <script>/<style> elements.
+- Encoding: When reading from file or URI, encoding handling should be deterministic. For local files without explicit charset, detect via meta charset if present; otherwise default to UTF-8.
+- Network handling: Only fetch when a URI is passed; honor system proxies/timeouts. On failure, default behavior is a terminating error with a clear message; users can override with -ErrorAction.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 - FR-001: System MUST accept input as a string, a file path, or a URI for HTML content ingestion.
 - FR-002: System MUST parse HTML into a lightweight, scriptable DOM-like object model.
-- FR-003: System MUST support simple CSS-like selectors in Find-Html: tag name, .class, #id, and attribute presence (e.g., [data-x]).
+- FR-003: System MUST support simple CSS-like selectors in Find-Html: tag name, .class, #id, and attribute presence and equals (e.g., [data-x], [type=text]).
 - FR-004: System MUST support descendant queries (e.g., "div a").
+- FR-004.1: Default selection scope for Find-Html MUST be descendant-or-self for each input node; narrowing MUST require explicit syntax/parameters.
 - FR-005: System MUST provide selection limiting such as -First and -All (or equivalent) to constrain traversal cost.
 - FR-006: System MUST allow extraction of normalized text content from any node(s) via Get-HtmlText.
+- FR-006.1: Default text normalization MUST collapse runs of whitespace to a single space and trim leading/trailing whitespace, and MUST ignore text within <script> and <style> elements.
 - FR-007: System MUST allow extraction of attribute values from node(s) via Get-HtmlAttribute -Name <attr>, returning stable, typed values.
 - FR-008: System MUST support serialization back to HTML via ConvertTo-Html, preserving document structure.
 - FR-009: Public commands MUST use Verb-Noun naming and integrate with the pipeline for input and output.
@@ -91,9 +105,9 @@ As a PowerShell user (sysadmin, SRE, or developer), I want to parse and query HT
 - FR-016: Performance: Common operations SHOULD be close to O(n) on typical inputs; large or deep traversals SHOULD be constricted via -First/-All/-Limit.
 - FR-017: Security: No telemetry or analytics; never log secrets or sensitive content.
 - FR-018: Compatibility: Breaking changes to public commands/parameters/output MUST be treated as MAJOR (pre-1.0 policy).
-- FR-019: [NEEDS CLARIFICATION] Attribute selectors beyond presence (e.g., [attr=value], prefix/suffix contains) supported at MVP?
-- FR-020: [NEEDS CLARIFICATION] Default URI fetch timeout and behavior on failure (retry, error message, return empty)?
-- FR-021: [NEEDS CLARIFICATION] Encoding strategy for files lacking explicit charset (auto-detect vs parameter override?).
+- FR-019: Attribute selectors for MVP MUST include presence [attr] and case-sensitive equals [attr=value]. Operators ~=, *=, ^=, $= are excluded from MVP and MAY be considered later.
+- FR-020: On URI fetch failure, the default behavior MUST be a terminating error with a clear, actionable message. Users MAY override via -ErrorAction if needed.
+- FR-021: For local files lacking an explicit charset, the system MUST detect encoding via meta charset if present; otherwise default to UTF-8. Behavior MUST be deterministic and cross-platform.
 
 ### Key Entities *(include if feature involves data)*
 - Document: Root of the parsed HTML tree; provides access to child nodes and serialization.
