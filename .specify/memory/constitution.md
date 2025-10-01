@@ -1,50 +1,104 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+- Version change: N/A → 0.1.0
+- Modified principles: Initialized with 8 core principles
+- Added sections: Context & Constraints; Non-Functional Priorities
+- Removed sections: None
+- Templates requiring updates:
+	✅ .specify/templates/plan-template.md (reference + Constitution Check gates)
+	✅ .specify/templates/spec-template.md (reviewed; no change needed)
+	✅ .specify/templates/tasks-template.md (reviewed; no change needed)
+	⚠  .specify/templates/commands/*.md (no command templates present; N/A)
+- Follow-up TODOs: None (all placeholders resolved)
+-->
+
+# JVD.PowerShell.Utility.Html Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### Zero external dependencies
+- The module MUST NOT rely on third‑party libraries or external CLIs.
+- Only .NET runtime and built‑in PowerShell features MAY be used.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+Rationale: Ensures portability, minimal footprint, and straightforward installation.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### Cross‑platform compatibility
+- The module MUST run on Windows, Linux, and macOS without code changes.
+- Any platform divergences MUST be guarded and documented inline in code comments.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+Rationale: Maximizes usability across environments with minimal maintenance.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### Idiomatic PowerShell UX
+- Public commands MUST use approved verbs and Verb‑Noun naming.
+- Pipeline input SHOULD be supported where natural; stable object output is REQUIRED.
+- Mutating operations MUST implement SupportsShouldProcess for ‑WhatIf/‑Confirm.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Rationale: Delivers a predictable, native PowerShell experience.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### Deterministic, typed outputs
+- Functions MUST emit consistent, typed objects with declared OutputType.
+- Do not mix host writes with object output; prefer Write‑Output/Verbose/Debug.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Rationale: Enables composition, predictability, and easy downstream processing.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### Robust error handling
+- Use specific terminating errors for unrecoverable states; avoid swallow‑catch.
+- Provide actionable, consistent error records with fully‑qualified error IDs.
+
+Rationale: Improves debuggability and reliability in automation.
+
+### Secure by default
+- No plaintext secret handling; never echo or log sensitive data.
+- Avoid unsafe eval/exec patterns; sanitize/escape when shelling out (rare).
+- No telemetry or analytics; never collect or transmit usage data.
+
+Rationale: Reduces risk when running in shared or CI environments.
+
+### Performance within practical bounds
+- Favor linear‑time operations on typical inputs; avoid quadratic patterns on large documents.
+- Provide parameters such as ‑First/‑Limit to constrain expensive traversals.
+
+Rationale: Keeps the parser responsive for common scripting scenarios.
+
+### Backward‑compatible public contract (pre‑1.0)
+- Breaking changes to public commands/parameters/output MUST bump MAJOR (even pre‑1.0).
+- Deprecations SHOULD include warnings and migration notes inline.
+
+Rationale: Protects consumers and stabilizes early adoption.
+
+## Context & Constraints
+
+- Platforms: Windows, Linux, macOS; no platform‑specific code expected.
+- PowerShell versions: Develop on 7.5 RC; target compatibility 7.4 LTS.
+- Dependencies: None (no external modules or third‑party libraries; only .NET and PowerShell built‑ins).
+- Security sensitivity: Low.
+- Versioning scheme: SemVer.
+- Environment limits:
+	- No network calls beyond optional URI input fetch; honor system proxies and timeouts if used.
+	- No disk writes unless explicitly requested by the user (e.g., output redirection).
+	- No telemetry, analytics, or usage tracking.
+
+## Non‑Functional Priorities
+
+- Simplicity over feature breadth.
+- Discoverable UX (Get‑Help, tab completion).
+- Readability and maintainability.
+- Cross‑platform parity.
+- Clear error reporting.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- Constitution supersedes conflicting practices in this project. Compliance is reviewed during code review and feature planning.
+- Amendment procedure:
+	* PATCH for clarifications/wording.
+	* MINOR for new principles or expanded guidance.
+	* MAJOR for removals/redefinitions of principles or compatibility‑impacting changes.
+- Enforcement & precedence:
+	* When rules conflict, precedence is: Security > Correctness > Compatibility > Performance > Convenience.
+	* The planning/analysis process MUST flag deviations; changes that violate this constitution MUST be explicitly authorized by a maintainer and recorded in CHANGELOG notes.
+- Versioning and dates policy:
+	* Ratification date is the original adoption date.
+	* Last amended date records the latest approved change to this document.
+	* Version increments follow the amendment procedure above.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 0.1.0 | **Ratified**: 2025-09-29 | **Last Amended**: 2025-10-01

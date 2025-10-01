@@ -47,7 +47,15 @@
 ## Constitution Check
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+Project gates derived from `.specify/memory/constitution.md`:
+- Zero external dependencies: No third‑party modules/CLIs introduced; only .NET + built‑in PowerShell.
+- Cross‑platform: No OS‑specific code paths without guarded checks and inline comments.
+- Idiomatic PowerShell UX: Approved verbs, Verb‑Noun naming, pipeline support where natural; use SupportsShouldProcess for mutating ops.
+- Deterministic outputs: Declare OutputType; emit typed objects; no mixed host/object output.
+- Robust errors: Use specific terminating errors for unrecoverable states; consistent, actionable error records with FQIDs.
+- Secure by default: No plaintext secrets; no unsafe eval/exec; no telemetry/analytics.
+- Performance bounds: Prefer O(n) patterns; offer -First/-Limit to bound traversals in designs.
+- Backward‑compatibility: Flag breaking changes to commands/parameters/output with MAJOR bump rationale.
 
 ## Project Structure
 
@@ -192,10 +200,10 @@ directories captured above]
 ## Complexity Tracking
 *Fill ONLY if Constitution Check has violations that must be justified*
 
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| Violation                  | Why Needed         | Simpler Alternative Rejected Because |
+| -------------------------- | ------------------ | ------------------------------------ |
+| [e.g., 4th project]        | [current need]     | [why 3 projects insufficient]        |
+| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient]  |
 
 
 ## Progress Tracking
@@ -216,4 +224,4 @@ directories captured above]
 - [ ] Complexity deviations documented
 
 ---
-*Based on Constitution v2.1.1 - See `/memory/constitution.md`*
+*Based on current Constitution - See `.specify/memory/constitution.md`*
