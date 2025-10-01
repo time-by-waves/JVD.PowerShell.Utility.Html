@@ -1,0 +1,3 @@
+Please review the current specification for JVD.PowerShell.Utility.Html and identify any ambiguous or missing details that could materially affect the architecture, data model, user experience, performance, or other non‑functional requirements.
+
+Ask up to five concise, high‑impact clarification questions sequentially. For each question, provide either a small set of mutually exclusive options in a table or indicate that a short answer (five words or fewer) is required. Wait for my response after each question before proceeding to the next. Stop once all critical uncertainties are resolved or the question limit is reached.
